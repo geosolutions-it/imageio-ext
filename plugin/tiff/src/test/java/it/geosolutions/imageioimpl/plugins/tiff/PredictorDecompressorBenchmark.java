@@ -54,17 +54,9 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
  * loops: it forks a JVM per benchmark, so the two loops cannot pollute each other's inlining decisions, it feeds the
  * image dimensions in as state so they are not constant folded, and it reports the error alongside the score.
  *
- * <p>One operation reverses {@link #TOTAL_BYTES} of samples, so 48 ms/op is 1000 MB/s. Scores on an AMD Ryzen AI 9 HX
- * 370 with OpenJDK 17, ms/op, reference vs stridedPerBand vs current (reference, strided, current):
+ * <p>With a JVM per benchmark, it can't show a loop that gets slower after decoding other kinds of images.
  *
- * <ul>
- *   <li>1 band: 199.9 +- 69.9 vs 71.7 +- 2.2 vs 22.3 +- 0.4, so 240, 669 and 2155 MB/s
- *   <li>2 bands: 158.1 +- 72.6 vs 70.9 +- 0.8 vs 32.2 +- 1.3, so 304, 677 and 1489 MB/s
- *   <li>3 bands: 154.7 +- 71.1 vs 72.0 +- 2.6 vs 37.8 +- 0.4, so 310, 667 and 1270 MB/s
- *   <li>4 bands: 174.7 +- 23.2 vs 70.9 +- 0.6 vs 37.4 +- 1.5, so 275, 677 and 1283 MB/s
- * </ul>
- *
- * <p>The reference scores are the unstable ones, up to 46% error against under 4% for the other two.
+ * <p>One operation reverses {@link #TOTAL_BYTES} of samples, so 48 ms/op is 1000 MB/s.
  */
 @State(Scope.Benchmark)
 @BenchmarkMode(Mode.AverageTime)
@@ -73,6 +65,15 @@ import org.openjdk.jmh.runner.options.OptionsBuilder;
 @Measurement(iterations = 5, time = 1)
 @Fork(2)
 public class PredictorDecompressorBenchmark {
+
+    // Scores on an AMD Ryzen AI 9 HX 370 with OpenJDK 17, ms/op, with one JVM per score. The reference can take twice
+    // as long in another JVM, so compare scores only within one run.
+    //
+    //           reference       stridedPerBand   current
+    // 1 band    248.3 +- 5.6    71.7 +- 1.2      8.2 +- 0.5
+    // 2 bands   168.8 +- 6.2    71.6 +- 0.5      14.3 +- 0.6
+    // 3 bands   112.9 +- 4.4    71.5 +- 0.4      14.4 +- 0.6
+    // 4 bands   197.8 +- 4.9    71.8 +- 1.2      10.6 +- 0.8
 
     /** Held constant across band counts so the scores are comparable. */
     static final int TOTAL_BYTES = 48 << 20;
