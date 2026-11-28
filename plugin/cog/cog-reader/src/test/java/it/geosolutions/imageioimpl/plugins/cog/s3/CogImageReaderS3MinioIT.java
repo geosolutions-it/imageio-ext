@@ -77,12 +77,12 @@ public class CogImageReaderS3MinioIT extends BaseCogImageReaderTest {
     public static CogTestData testData = new CogTestData();
 
     /**
-     * Pulled from quay.io: the {@code minio/minio} repository on Docker Hub has been removed, so the default registry
-     * answers the pull with a 404.
+     * Pulled from {@code pgsty/minio}, a community build of the MinIO server maintained by the Pigsty project. MinIO
+     * stopped publishing its images: the {@code minio/minio} repository on Docker Hub is gone and quay.io refuses
+     * anonymous pulls.
      */
-    static MinIOContainer container =
-            new MinIOContainer(DockerImageName.parse("quay.io/minio/minio:RELEASE.2025-09-07T16-13-09Z")
-                    .asCompatibleSubstituteFor("minio/minio"));
+    static MinIOContainer container = new MinIOContainer(
+            DockerImageName.parse("pgsty/minio:RELEASE.2026-08-04T00-00-00Z").asCompatibleSubstituteFor("minio/minio"));
 
     private static S3Client s3Client;
 
