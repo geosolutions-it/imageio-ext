@@ -81,6 +81,26 @@ public class EnhancedRandomAccessFile implements DataInput, DataOutput {
     /** The default buffer size, in bytes. */
     public static final int DEFAULT_BUFFER_SIZE = 4096;
 
+    /**
+     * System property that limits each read and write call to the file to 8 KiB when set to "true". The limit is off by
+     * default. Each instance reads the property when it is created.
+     *
+     * <p>The limit can keep native memory stable on Linux. The JDK RandomAccessFile allocates a native buffer for every
+     * call above 8 KiB and frees it right after. With many threads, glibc keeps the freed memory in its arenas, so the
+     * process grows outside the Java heap. The JVM flag {@code -XX:TrimNativeHeapInterval} also returns that memory to
+     * the system, for every native allocation.
+     *
+     * <p>The limit costs more system calls on large reads, for example 128 calls for a 1 MB tile. Leave it off when the
+     * files sit on a mount that contacts the server on every call: NFS mounted with {@code noac} or {@code actimeo=0},
+     * CIFS mounted with {@code cache=none}, or FUSE with direct I/O. There, each extra call adds a round trip.
+     */
+    public static final String CHUNKED_IO_KEY = "it.geosolutions.stream.eraf.chunkedIO";
+
+    /** The largest call that the JDK RandomAccessFile serves from a stack buffer, see {@link #CHUNKED_IO_KEY}. */
+    static final int MAX_IO_CHUNK = 8192;
+
+    private final boolean chunkedIO = Boolean.getBoolean(CHUNKED_IO_KEY);
+
     /** _more_ */
     protected File file;
 
@@ -196,7 +216,7 @@ public class EnhancedRandomAccessFile implements DataInput, DataOutput {
         // contents of the buffer.
         if (!readonly && bufferModified) {
             eraf.seek(bufferStart);
-            eraf.write(buffer, 0, dataSize);
+            writeToFile(buffer, 0, dataSize);
         }
 
         // may need to extend eraf, in case no fill is neing used
@@ -353,7 +373,7 @@ public class EnhancedRandomAccessFile implements DataInput, DataOutput {
     public void flush() throws IOException {
         if (bufferModified) {
             eraf.seek(bufferStart);
-            eraf.write(buffer, 0, dataSize);
+            writeToFile(buffer, 0, dataSize);
             bufferModified = false;
         }
     }
@@ -481,12 +501,45 @@ public class EnhancedRandomAccessFile implements DataInput, DataOutput {
     protected int read_(long pos, byte[] b, int offset, int len) throws IOException {
 
         eraf.seek(pos);
-        int n = eraf.read(b, offset, len);
+        int n = readFromFile(b, offset, len);
 
         if (extendMode && (n < len)) {
             n = len;
         }
         return n;
+    }
+
+    /**
+     * Reads like RandomAccessFile.read. When {@link #CHUNKED_IO_KEY} is true, it reads in calls of at most
+     * {@link #MAX_IO_CHUNK} bytes until it has len bytes or reaches the end of the file.
+     */
+    private int readFromFile(byte[] b, int off, int len) throws IOException {
+        if (!chunkedIO) {
+            return eraf.read(b, off, len);
+        }
+        int done = 0;
+        while (done < len) {
+            int n = eraf.read(b, off + done, Math.min(MAX_IO_CHUNK, len - done));
+            if (n < 0) {
+                break;
+            }
+            done += n;
+        }
+        return (done == 0 && len > 0) ? -1 : done;
+    }
+
+    /**
+     * Writes like RandomAccessFile.write, in calls of at most {@link #MAX_IO_CHUNK} bytes when {@link #CHUNKED_IO_KEY}
+     * is true.
+     */
+    private void writeToFile(byte[] b, int off, int len) throws IOException {
+        if (!chunkedIO) {
+            eraf.write(b, off, len);
+            return;
+        }
+        for (int done = 0; done < len; done += MAX_IO_CHUNK) {
+            eraf.write(b, off + done, Math.min(MAX_IO_CHUNK, len - done));
+        }
     }
 
     /**
@@ -684,7 +737,7 @@ public class EnhancedRandomAccessFile implements DataInput, DataOutput {
                 // eraf.seek(filePosition); // JC added Oct 21, 2004
             }
             eraf.seek(filePosition); // moved per Steve Cerruti; Jan 14, 2005
-            eraf.write(b, off, len);
+            writeToFile(b, off, len);
             // System.out.println("--write at "+filePosition+" "+len);
             filePosition += len;
         }
