@@ -220,17 +220,9 @@
   <repositories>
     <!-- Maven Central is assumed -->
     <repository>
-      <id>geosolutions</id>
-      <name>GeoSolutions libraries repository</name>
-      <url>https://maven.geo-solutions.it/</url>
-    </repository>
-    <repository>
       <releases>
         <enabled>true</enabled>
       </releases>
-      <!-- contains release (including third-party-dependences)                            -->
-      <!-- ucar (https://artifacts.unidata.ucar.edu/content/repositories/unidata-releases) -->
-      <!-- geosolutions (http://maven.geo-solutions.it/)                                   -->
       <snapshots>
         <enabled>false</enabled>
       </snapshots>
@@ -645,6 +637,17 @@
   <!-- ======================================================== -->
 
   <profiles>
+    <!-- Optional GeoSolutions repository, enable with -Pgeosolutions -->
+    <profile>
+      <id>geosolutions</id>
+      <repositories>
+        <repository>
+          <id>geosolutions</id>
+          <name>GeoSolutions libraries repository</name>
+          <url>https://maven.geo-solutions.it/</url>
+        </repository>
+      </repositories>
+    </profile>
     <profile>
       <id>deployosgeo</id>
       <distributionManagement>
@@ -652,13 +655,13 @@
           <uniqueVersion>false</uniqueVersion>
           <id>nexus</id>
           <name>OSGeo Release Repository</name>
-          <url>https://repo.osgeo.org/repository/geotools-releases/</url>
+          <url>https://repo.osgeo.org/repository/imageio-ext-releases/</url>
         </repository>
         <snapshotRepository>
           <uniqueVersion>false</uniqueVersion>
           <id>nexus</id>
           <name>OSGeo Snapshot Repository</name>
-          <url>https://repo.osgeo.org/repository/geotools-snapshots/</url>
+          <url>https://repo.osgeo.org/repository/imageio-ext-snapshots/</url>
         </snapshotRepository>
       </distributionManagement>
     </profile>
