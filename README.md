@@ -17,6 +17,21 @@ See the documentation below for more information on the ImageIO-Ext project.
 # Releases and Downloads
 Current stable release is **[1.3.2](http://demo.geo-solutions.it/share/github/imageio-ext/releases/1.3.X/1.3.2/)**. Check [this page](https://github.com/geosolutions-it/imageio-ext/wiki/Releases) for additional information on how to download artifacts and binaries.
 
+## Maven repository
+Releases are published on the OSGeo Maven repository, snapshots on its snapshot repository:
+
+```xml
+<repository>
+  <id>osgeo</id>
+  <url>https://repo.osgeo.org/repository/release/</url>
+</repository>
+<repository>
+  <id>osgeo-snapshot</id>
+  <url>https://repo.osgeo.org/repository/snapshot/</url>
+  <releases><enabled>false</enabled></releases>
+  <snapshots><enabled>true</enabled></snapshots>
+</repository>
+```
 
 # Getting Support
 ## Mailing List
