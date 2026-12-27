@@ -75,8 +75,7 @@ public class ImageInputStreamAdapter extends ImageInputStreamImpl implements Acc
         }
 
         final int val = is.read(b, off, len);
-        if (val != -1) streamPos++;
-        streamPos += len;
+        if (val != -1) streamPos += val;
         return val;
     }
 
