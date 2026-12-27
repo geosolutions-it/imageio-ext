@@ -21,14 +21,21 @@ package it.geosolutions.imageio.stream;
  *
  * @author Simone Giannecchini, GeoSolutions
  */
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+
 import it.geosolutions.imageio.stream.input.FileImageInputStreamExtImpl;
+import it.geosolutions.imageio.stream.input.ImageInputStreamAdapter;
 import it.geosolutions.imageio.stream.input.spi.StringImageInputStreamSpi;
 import it.geosolutions.imageio.stream.input.spi.URLImageInputStreamSpi;
 import it.geosolutions.resources.TestData;
 import java.awt.HeadlessException;
+import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
@@ -48,22 +55,51 @@ public class ImageInputStreamTest {
     private final String directoryName = "test-data";
     private static final Logger LOGGER = Logger.getLogger(ImageInputStreamTest.class.toString());
 
-    /**
-     * Testing {@link
-     */
     @Test
-    public void imageInputStreamAdapter() {
-        // try {
-        // final BufferedInputStream stream = new BufferedInputStream(
-        // new FileInputStream(TestData.file(this, "sample.jpeg")));
-        // final ImageInputStreamAdapter adapter = new ImageInputStreamAdapter(
-        // stream);
-        // final RenderedOp image= ImageN.create("ImageRead", adapter);
-        // visualize(image,"testURLImageInputStreamSpi");
-        // } catch (IOException e) {
-        // LOGGER.log(Level.SEVERE, e.getLocalizedMessage(), e);
-        // }
+    public void imageInputStreamAdapterTracksMixedReads() throws IOException {
+        byte[] data = {1, 2, 3, 4};
+        try (ImageInputStream in = new ImageInputStreamAdapter(new ByteArrayInputStream(data))) {
+            assertEquals(1, in.read());
+            byte[] buffer = new byte[2];
+            assertEquals(2, in.read(buffer));
+            assertArrayEquals(new byte[] {2, 3}, buffer);
+            assertEquals(3, in.getStreamPosition());
+            assertEquals(4, in.read());
+            assertEquals(4, in.getStreamPosition());
+        }
+    }
 
+    @Test
+    public void imageInputStreamAdapterCountsOnlyBytesRead() throws IOException {
+        byte[] data = {1, 2};
+        try (ImageInputStream in = new ImageInputStreamAdapter(new ByteArrayInputStream(data))) {
+            byte[] buffer = new byte[5];
+            assertEquals(2, in.read(buffer, 1, 4));
+            assertArrayEquals(new byte[] {0, 1, 2, 0, 0}, buffer);
+            assertEquals(2, in.getStreamPosition());
+        }
+    }
+
+    @Test
+    public void imageInputStreamAdapterKeepsPositionAtEof() throws IOException {
+        try (ImageInputStream in = new ImageInputStreamAdapter(new ByteArrayInputStream(new byte[] {1}))) {
+            byte[] buffer = new byte[2];
+            assertEquals(1, in.read());
+            assertEquals(0, in.read(buffer, 0, 0));
+            assertEquals(1, in.getStreamPosition());
+            assertEquals(-1, in.read(buffer));
+            assertEquals(1, in.getStreamPosition());
+        }
+    }
+
+    @Test
+    public void imageInputStreamAdapterKeepsPositionOnReadFailure() throws IOException {
+        InputStream source = InputStream.nullInputStream();
+        try (ImageInputStream in = new ImageInputStreamAdapter(source)) {
+            source.close();
+            assertThrows(IOException.class, () -> in.read(new byte[2]));
+            assertEquals(0, in.getStreamPosition());
+        }
     }
 
     /**
