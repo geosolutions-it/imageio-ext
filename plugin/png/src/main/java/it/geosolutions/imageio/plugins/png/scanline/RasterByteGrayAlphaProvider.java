@@ -2,7 +2,7 @@
  *    ImageI/O-Ext - OpenSource Java Image translation Library
  *    http://www.geo-solutions.it/
  *    https://github.com/geosolutions-it/imageio-ext
- *    (C) 2018, GeoSolutions
+ *    (C) 2007 - 2009, GeoSolutions
  *
  *    This library is free software; you can redistribute it and/or
  *    modify it under the terms of the GNU Lesser General Public
@@ -14,62 +14,59 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  *    Lesser General Public License for more details.
  */
-package it.geosolutions.imageio.plugins.png;
+package it.geosolutions.imageio.plugins.png.scanline;
 
+import java.awt.image.ComponentSampleModel;
 import java.awt.image.DataBufferByte;
-import java.awt.image.PixelInterleavedSampleModel;
 import java.awt.image.Raster;
 
 /**
- * A scanline provider that copy data from the buffered image into the scanline by skipping some bytes due to
- * pixelStride not equal to number of bands (There might be some bandSelect happening)
+ * Scanlines of a raster with 8 bit gray and alpha bands.
  *
- * @author Daniele Romagnoli - GeoSolutions
+ * @author Andrea Aime - GeoSolutions
  */
-public final class RasterByteSingleBandSkippingBytesProvider extends AbstractScanlineProvider {
+final class RasterByteGrayAlphaProvider extends AbstractScanlineProvider {
 
-    static final int[] PIXEL_STRIDES = new int[] {1};
-
-    int pixelStride;
+    static final int[] PIXEL_STRIDES = new int[] {2};
 
     final byte[] bytes;
 
+    boolean alphaFirst;
+
     int[] bandOffsets;
+
+    int pixelStride;
 
     int numBands;
 
-    public RasterByteSingleBandSkippingBytesProvider(Raster raster) {
+    public RasterByteGrayAlphaProvider(Raster raster) {
         super(
                 raster,
                 8,
                 raster.getWidth() * computePixelStride(raster, PIXEL_STRIDES),
                 computePixelStride(raster, PIXEL_STRIDES));
-        PixelInterleavedSampleModel sm = (PixelInterleavedSampleModel) raster.getSampleModel();
         this.bytes = ((DataBufferByte) raster.getDataBuffer()).getData();
-        this.pixelStride = sm.getPixelStride();
-        this.numBands = sm.getNumBands();
+        ComponentSampleModel sm = (ComponentSampleModel) raster.getSampleModel();
         this.bandOffsets = sm.getBandOffsets();
+        this.numBands = sm.getNumBands();
+        this.pixelStride = sm.getPixelStride();
+        this.alphaFirst = bandOffsets[0] != 0;
     }
 
-    public void next(final byte[] scanline, final int offset, final int length) {
-        if (this.currentRow == height) {
-            throw new IllegalStateException("All scanlines have been read already");
-        }
-
+    public void next(final byte[] row, final int offset, final int length) {
         int bytesIdx = cursor.next();
-        if (numBands == pixelStride) {
-            System.arraycopy(bytes, bytesIdx, scanline, offset, length);
+        if (!alphaFirst && (numBands == pixelStride)) {
+            System.arraycopy(bytes, bytesIdx, row, offset, length);
         } else {
             int i = offset;
             final int max = offset + length;
             while (i < max) {
                 for (int j = 0; j < numBands; j++) {
-                    scanline[i + j] = bytes[bytesIdx + bandOffsets[j]];
+                    row[i + j] = bytes[bytesIdx + bandOffsets[j]];
                 }
                 bytesIdx += pixelStride;
                 i += numBands;
             }
         }
-        currentRow++;
     }
 }

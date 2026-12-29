@@ -17,6 +17,10 @@
   </properties>
   <dependencies>
     <dependency>
+      <groupId>com.fulcrumgenomics</groupId>
+      <artifactId>jlibdeflate</artifactId>
+    </dependency>
+    <dependency>
       <groupId>ar.com.hjg</groupId>
       <artifactId>pngj</artifactId>
       <version>2.0.1</version>

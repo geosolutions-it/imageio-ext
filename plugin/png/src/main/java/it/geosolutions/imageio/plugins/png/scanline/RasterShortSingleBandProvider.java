@@ -14,18 +14,18 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  *    Lesser General Public License for more details.
  */
-package it.geosolutions.imageio.plugins.png;
+package it.geosolutions.imageio.plugins.png.scanline;
 
 import java.awt.image.DataBufferUShort;
 import java.awt.image.IndexColorModel;
 import java.awt.image.Raster;
 
 /**
- * A scanline provider optimized for a Raster with 16 bit gray pixels
+ * Scanlines of a raster with one band in a short array: 16 bit gray, or palette indexes.
  *
  * @author Andrea Aime - GeoSolutions
  */
-public final class RasterShortSingleBandProvider extends AbstractScanlineProvider {
+final class RasterShortSingleBandProvider extends AbstractScanlineProvider {
 
     final short[] shorts;
 
@@ -41,6 +41,10 @@ public final class RasterShortSingleBandProvider extends AbstractScanlineProvide
 
     public void next(final byte[] scanline, final int offset, final int length) {
         int shortsIdx = cursor.next();
+        if (cursor.firstBit != 0) {
+            copyShifted(shortsIdx, scanline, offset, length);
+            return;
+        }
         int i = offset;
         int max = offset + length;
         while (i < max) {
@@ -48,6 +52,21 @@ public final class RasterShortSingleBandProvider extends AbstractScanlineProvide
             scanline[i++] = (byte) ((gray >> 8) & 0xFF);
             if (i < max) {
                 scanline[i++] = (byte) (gray & 0xFF);
+            }
+        }
+    }
+
+    /** Copies a row that starts inside a short: 16 bits of the PNG row have bits of two shorts of the raster. */
+    private void copyShifted(int position, byte[] scanline, int offset, int length) {
+        final int shift = cursor.firstBit;
+        for (int i = 0; i < length; i += 2) {
+            final int left = shorts[position++] << shift;
+            // the last pixel of the raster can be in the last short of the array
+            final int right = position < shorts.length ? (shorts[position] & 0xFFFF) >> (16 - shift) : 0;
+            final int pixels = left | right;
+            scanline[offset + i] = (byte) (pixels >> 8);
+            if (i + 1 < length) {
+                scanline[offset + i + 1] = (byte) pixels;
             }
         }
     }

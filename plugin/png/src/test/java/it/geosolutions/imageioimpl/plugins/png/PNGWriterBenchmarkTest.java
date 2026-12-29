@@ -18,7 +18,7 @@ package it.geosolutions.imageioimpl.plugins.png;
 
 import static org.junit.Assert.assertTrue;
 
-import ar.com.hjg.pngj.FilterType;
+import it.geosolutions.imageio.plugins.png.FilterType;
 import it.geosolutions.imageio.plugins.png.PNGWriter;
 import it.geosolutions.resources.TestData;
 import java.awt.image.BufferedImage;

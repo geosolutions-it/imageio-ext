@@ -40,16 +40,6 @@
         <module>gdal</module>
         <module>cog</module>
         <module>raw</module>
-      </modules>
-    </profile>
-    <profile>
-      <id>png</id>
-      <activation>
-        <property>
-          <name>all</name>
-        </property>
-      </activation>
-      <modules>
         <module>png</module>
       </modules>
     </profile>

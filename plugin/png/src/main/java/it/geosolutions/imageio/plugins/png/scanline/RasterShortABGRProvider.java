@@ -14,18 +14,18 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  *    Lesser General Public License for more details.
  */
-package it.geosolutions.imageio.plugins.png;
+package it.geosolutions.imageio.plugins.png.scanline;
 
 import java.awt.image.ComponentSampleModel;
 import java.awt.image.DataBufferUShort;
 import java.awt.image.Raster;
 
 /**
- * A scanline provider optimized for Raster objects containing a 16bit BGR or ABGR image
+ * Scanlines of a raster with 16 bit RGB or RGBA pixels, stored as RGB, RGBA, BGR or ABGR.
  *
  * @author Andrea Aime - GeoSolutions
  */
-public final class RasterShortABGRProvider extends AbstractScanlineProvider {
+final class RasterShortABGRProvider extends AbstractScanlineProvider {
 
     final short[] shorts;
 

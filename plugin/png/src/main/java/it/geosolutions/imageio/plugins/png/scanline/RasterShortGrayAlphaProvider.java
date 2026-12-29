@@ -14,18 +14,18 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  *    Lesser General Public License for more details.
  */
-package it.geosolutions.imageio.plugins.png;
+package it.geosolutions.imageio.plugins.png.scanline;
 
 import java.awt.image.DataBufferUShort;
 import java.awt.image.PixelInterleavedSampleModel;
 import java.awt.image.Raster;
 
 /**
- * A scanline provider optimized for a Raster with 16 bit gray + 16 bits alpha
+ * Scanlines of a raster with 16 bit gray and alpha bands.
  *
  * @author Andrea Aime - GeoSolutions
  */
-public final class RasterShortGrayAlphaProvider extends AbstractScanlineProvider {
+final class RasterShortGrayAlphaProvider extends AbstractScanlineProvider {
 
     final short[] shorts;
 

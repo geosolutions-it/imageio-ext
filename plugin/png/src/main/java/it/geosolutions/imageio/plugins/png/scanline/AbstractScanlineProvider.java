@@ -14,18 +14,18 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  *    Lesser General Public License for more details.
  */
-package it.geosolutions.imageio.plugins.png;
+package it.geosolutions.imageio.plugins.png.scanline;
 
 import java.awt.image.ComponentSampleModel;
 import java.awt.image.IndexColorModel;
 import java.awt.image.Raster;
 
 /**
- * Base class providing common traits to all scanline providers
+ * Base class of the scanline providers: a subclass only has to implement {@link #next}.
  *
  * @author Andrea Aime - GeoSolutions
  */
-public abstract class AbstractScanlineProvider implements ScanlineProvider {
+abstract class AbstractScanlineProvider implements ScanlineProvider {
 
     protected final int width;
 
@@ -80,24 +80,10 @@ public abstract class AbstractScanlineProvider implements ScanlineProvider {
         return scanlineLength;
     }
 
-    public void readFromPngRaw(byte[] raw, int len, int offset, int step) {
-        throw new UnsupportedOperationException("This bridge works write only");
-    }
-
-    public void endReadFromPngRaw() {
-        throw new UnsupportedOperationException("This bridge works write only");
-    }
-
-    public void writeToPngRaw(byte[] raw) {
-        // PNGJ stores in the first byte the filter type
-        this.next(raw, 1, raw.length - 1);
-    }
-
     /**
-     * Compute the pixelStride for the provided raster. The actual raster pixelStride will be returned in case the
-     * raster number of bands is not equal to the pixelStride. Otherwise the expected pixelStride will be returned. The
-     * expectedPixelStrides array can optionally have size = 2 (instead of 1). The second value will be returned in case
-     * the raster has alpha.
+     * Returns the pixel stride to use for the raster. When the raster's own pixel stride isn't equal to its number of
+     * bands, that's the one returned. Otherwise it's the expected one. The expectedPixelStrides array has one value, or
+     * two: the second is returned when the raster has alpha.
      */
     public static int computePixelStride(Raster raster, int[] expectedPixelStrides, boolean hasAlpha) {
         int pixelStride = ((ComponentSampleModel) raster.getSampleModel()).getPixelStride();
@@ -108,9 +94,8 @@ public abstract class AbstractScanlineProvider implements ScanlineProvider {
     }
 
     /**
-     * Compute the pixelStride for the provided raster. The actual raster pixelStride will be returned in case the
-     * raster number of bands is not equal to the pixelStride. Otherwise the expected PixelStride will be returned
-     * assuming the raster has no alpha.
+     * Returns the pixel stride to use for a raster without alpha. When the raster's own pixel stride isn't equal to its
+     * number of bands, that's the one returned. Otherwise it's the expected one.
      */
     public static int computePixelStride(Raster raster, int[] expectedPixelStrides) {
         return computePixelStride(raster, expectedPixelStrides, false);

@@ -14,18 +14,18 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  *    Lesser General Public License for more details.
  */
-package it.geosolutions.imageio.plugins.png;
+package it.geosolutions.imageio.plugins.png.scanline;
 
 import java.awt.image.DataBufferInt;
 import java.awt.image.Raster;
 import java.awt.image.SinglePixelPackedSampleModel;
 
 /**
- * A scanline provider optimized for rasters with int packed RGB or RGBA pixels
+ * Scanlines of a raster with RGB or RGBA pixels packed in an int.
  *
  * @author Andrea Aime - GeoSolutions
  */
-public final class RasterIntABGRProvider extends AbstractScanlineProvider {
+final class RasterIntABGRProvider extends AbstractScanlineProvider {
 
     final int[] pixels;
 

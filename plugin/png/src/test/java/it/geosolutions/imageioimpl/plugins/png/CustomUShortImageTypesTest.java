@@ -16,7 +16,7 @@
  */
 package it.geosolutions.imageioimpl.plugins.png;
 
-import ar.com.hjg.pngj.FilterType;
+import it.geosolutions.imageio.plugins.png.FilterType;
 import it.geosolutions.imageio.plugins.png.PNGWriter;
 import java.awt.Color;
 import java.awt.Graphics2D;

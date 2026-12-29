@@ -14,29 +14,24 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  *    Lesser General Public License for more details.
  */
-package it.geosolutions.imageio.plugins.png;
+package it.geosolutions.imageio.plugins.png.scanline;
 
 import java.awt.image.DataBufferByte;
 import java.awt.image.IndexColorModel;
 import java.awt.image.Raster;
 
 /**
- * A scanline provider that packs more than one pixel per output byte
+ * Scanlines with 1, 2 or 4 bits per pixel, for a raster with one pixel per byte.
  *
  * @author Andrea Aime - GeoSolutions
  */
-public final class RasterByteRepackSingleBandProvider extends AbstractScanlineProvider {
+final class RasterByteRepackSingleBandProvider extends AbstractScanlineProvider {
 
     final byte[] bytes;
 
-    public RasterByteRepackSingleBandProvider(Raster raster, int bitDepth, int scanlineLength) {
-        super(raster, bitDepth, scanlineLength, 8 / bitDepth);
-        this.bytes = ((DataBufferByte) raster.getDataBuffer()).getData();
-    }
-
     public RasterByteRepackSingleBandProvider(
             Raster raster, int bitDepth, int scanlineLength, IndexColorModel palette) {
-        super(raster, bitDepth, scanlineLength, 8 / bitDepth, palette);
+        super(raster, bitDepth, scanlineLength, 1, palette);
         this.bytes = ((DataBufferByte) raster.getDataBuffer()).getData();
     }
 

@@ -14,57 +14,33 @@
  *    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
  *    Lesser General Public License for more details.
  */
-package it.geosolutions.imageio.plugins.png;
+package it.geosolutions.imageio.plugins.png.scanline;
 
-import ar.com.hjg.pngj.IImageLine;
 import java.awt.image.IndexColorModel;
 
 /**
- * The bridge between images and PNG scanlines
+ * Gives the rows of an image as PNG stores them, from the first to the last: samples in PNG order, without the filter
+ * byte. Get one from {@link ScanlineProviderFactory}, and use it once, on one thread.
  *
  * @author Andrea Aime - GeoSolutions
  */
-public interface ScanlineProvider extends IImageLine {
+public interface ScanlineProvider {
 
-    /**
-     * Image width
-     *
-     * @return
-     */
+    /** Returns the image width in pixels. */
     int getWidth();
 
-    /**
-     * Image height
-     *
-     * @return
-     */
+    /** Returns the image height in pixels. */
     int getHeight();
 
-    /**
-     * The bit depth of this image, 1, 2, 4, 8 or 16
-     *
-     * @return
-     */
+    /** Returns the bits per sample: 1, 2, 4, 8 or 16. */
     public byte getBitDepth();
 
-    /**
-     * The number of byte[] elements in the scaline
-     *
-     * @return
-     */
+    /** Returns the length of a scanline in bytes. */
     public int getScanlineLength();
 
-    /**
-     * The next scanline, or throws an exception if we got past the end of the image
-     *
-     * @return
-     */
+    /** Stores the next scanline, of length bytes, at offset. Call it at most once per row of the image. */
     void next(byte[] scaline, int offset, int length);
 
-    /**
-     * Returns the palette for this image, or null if the image does not have one
-     *
-     * @return
-     */
+    /** Returns the palette of the image, or null when it has none. */
     IndexColorModel getPalette();
 }

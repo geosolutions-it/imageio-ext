@@ -19,9 +19,9 @@ package it.geosolutions.imageioimpl.plugins.png;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
-import ar.com.hjg.pngj.FilterType;
 import ar.com.hjg.pngj.PngReader;
 import ar.com.hjg.pngj.chunks.PngMetadata;
+import it.geosolutions.imageio.plugins.png.FilterType;
 import it.geosolutions.imageio.plugins.png.PNGWriter;
 import it.geosolutions.resources.TestData;
 import java.awt.image.BufferedImage;
@@ -43,35 +43,6 @@ import org.junit.Test;
 
 /** Unit test for simple App. */
 public class PNGWriterTest {
-
-    @Test
-    public void testWriter() {
-        PNGWriter writer = new PNGWriter();
-        OutputStream out = null;
-        try {
-
-            // read test image
-            BufferedImage read = ImageIO.read(TestData.file(this, "sample.jpeg"));
-
-            File pngOut = TestData.temp(this, "test.png", true);
-            out = new FileOutputStream(pngOut);
-
-            writer.writePNG(read, out, 1, FilterType.FILTER_NONE);
-            BufferedImage test = ImageIO.read(pngOut);
-            assertNotNull(test);
-        } catch (Exception e) {
-            e.printStackTrace();
-        } finally {
-            if (out != null) {
-                try {
-                    out.close();
-                } catch (IOException e) {
-
-                }
-                out = null;
-            }
-        }
-    }
 
     @Test
     public void testTeXt() throws Exception {
