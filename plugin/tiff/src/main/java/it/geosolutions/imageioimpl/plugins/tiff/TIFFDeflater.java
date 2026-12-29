@@ -80,6 +80,7 @@ import it.geosolutions.imageio.plugins.tiff.BaselineTIFFTagSet;
 import it.geosolutions.imageio.plugins.tiff.TIFFCompressor;
 import java.io.IOException;
 import java.util.zip.Deflater;
+import javax.imageio.IIOException;
 import javax.imageio.ImageWriteParam;
 
 /** Compressor superclass for Deflate and ZLib compression. */
@@ -107,14 +108,11 @@ public class TIFFDeflater extends TIFFCompressor {
     public int encode(byte[] b, int off, int width, int height, int[] bitsPerSample, int scanlineStride)
             throws IOException {
 
-        int inputSize = height * scanlineStride;
-        int blocks = (inputSize + 32767) / 32768;
+        byte[] compData = new byte[maxCompressedSize(height * scanlineStride)];
 
-        // Worst case for Zlib deflate is input size + 5 bytes per 32k
-        // block, plus 6 header bytes
-        byte[] compData = new byte[inputSize + 5 * blocks + 6];
-
-        int numCompressedBytes = 0;
+        byte[] source = b;
+        int sourceOffset = off;
+        int sourceLength = height * scanlineStride;
         if (predictor == BaselineTIFFTagSet.PREDICTOR_HORIZONTAL_DIFFERENCING) {
             int samplesPerPixel = bitsPerSample.length;
             int bitsPerPixel = 0;
@@ -122,38 +120,46 @@ public class TIFFDeflater extends TIFFCompressor {
                 bitsPerPixel += bitsPerSample[i];
             }
             int bytesPerRow = (bitsPerPixel * width + 7) / 8;
-            byte[] rowBuf = new byte[bytesPerRow];
 
-            int maxRow = height - 1;
+            // Difference a copy, b might be a data array of the image being written.
+            // The whole tile is compressed at once: TIFF expects a single zlib stream per tile.
+            source = new byte[bytesPerRow * height];
             for (int i = 0; i < height; i++) {
-                // Cannot modify b[] in place as it might be a data
-                // array from the image being written so make a copy.
-                System.arraycopy(b, off, rowBuf, 0, bytesPerRow);
+                int rowStart = i * bytesPerRow;
+                System.arraycopy(b, off + i * scanlineStride, source, rowStart, bytesPerRow);
                 for (int j = bytesPerRow - 1; j >= samplesPerPixel; j--) {
-                    rowBuf[j] -= rowBuf[j - samplesPerPixel];
+                    source[rowStart + j] -= source[rowStart + j - samplesPerPixel];
                 }
-
-                int numBytes = 0;
-
-                deflateCompressor.setInput(rowBuf);
-                if (i == maxRow) {
-                    deflateCompressor.finish();
-                }
-                while ((numBytes = deflateCompressor.compress(
-                                compData, 0, rowBuf.length, numCompressedBytes, compData.length - numCompressedBytes))
-                        != 0) {
-                    numCompressedBytes += numBytes;
-                }
-                off += scanlineStride;
             }
-        } else {
-            deflateCompressor.setInput(b);
-            deflateCompressor.finish();
-            numCompressedBytes = deflateCompressor.compress(compData, off, height * scanlineStride, 0, compData.length);
+            sourceOffset = 0;
+            sourceLength = source.length;
+        }
+        deflateCompressor.setInput(source);
+        deflateCompressor.finish();
+        int numCompressedBytes;
+        try {
+            numCompressedBytes = deflateCompressor.compress(compData, sourceOffset, sourceLength, 0, compData.length);
+        } catch (RuntimeException e) {
+            throw new IIOException(compressionFailure(sourceLength, compData.length), e);
+        }
+        if (numCompressedBytes <= 0) {
+            throw new IIOException(compressionFailure(sourceLength, compData.length));
         }
         stream.write(compData, 0, numCompressedBytes);
 
         return numCompressedBytes;
+    }
+
+    private static String compressionFailure(int inputSize, int bufferSize) {
+        return "Deflate did not produce a complete stream, inputSize=" + inputSize + ", bufferSize=" + bufferSize;
+    }
+
+    /**
+     * Output buffer size that holds a zlib stream of incompressible input, for both the JDK and libdeflate: each may
+     * store the data in blocks as small as about 5000 bytes, with a 5 byte header per block.
+     */
+    static int maxCompressedSize(int inputSize) {
+        return inputSize + 5 * ((inputSize + 4999) / 5000) + 64;
     }
 
     @Override
