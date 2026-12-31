@@ -130,8 +130,11 @@ public class PredictorDecompressor {
         this.swapBytes = byteOrder != ByteOrder.nativeOrder();
     }
 
-    /** Decompress the buffer content by applying the proper predictor algorithm */
-    public void decompress(byte[] buf, int bufOffset, int dstOffset, int srcHeight, int srcWidth, int bytesPerRow)
+    /**
+     * Reverses the predictor in place, on {@code srcHeight} rows stored one after the other in {@code buf}, starting at
+     * {@code bufOffset}.
+     */
+    public void decompress(byte[] buf, int bufOffset, int srcHeight, int srcWidth, int bytesPerRow)
             throws IIOException {
         int rowSamples = srcWidth * samplesPerPixel;
         if (predictor == BaselineTIFFTagSet.PREDICTOR_HORIZONTAL_DIFFERENCING) {
@@ -140,15 +143,15 @@ public class PredictorDecompressor {
                     reverseSmallSamples(buf, bufOffset, srcHeight, rowSamples, Byte.BYTES);
                     break;
                 case 16:
-                    reverseSmallSamples(buf, dstOffset, srcHeight, rowSamples * Short.BYTES, Short.BYTES);
+                    reverseSmallSamples(buf, bufOffset, srcHeight, rowSamples * Short.BYTES, Short.BYTES);
                     break;
                 case 32:
                     reverseDifferencingInts(
-                            buf, dstOffset, srcHeight, rowSamples * Integer.BYTES, samplesPerPixel * Integer.BYTES);
+                            buf, bufOffset, srcHeight, rowSamples * Integer.BYTES, samplesPerPixel * Integer.BYTES);
                     break;
                 case 64:
                     reverseDifferencingLongs(
-                            buf, dstOffset, srcHeight, rowSamples * Long.BYTES, samplesPerPixel * Long.BYTES);
+                            buf, bufOffset, srcHeight, rowSamples * Long.BYTES, samplesPerPixel * Long.BYTES);
                     break;
                 default:
                     throw new IIOException(
