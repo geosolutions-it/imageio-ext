@@ -51,7 +51,6 @@ import java.util.Locale;
 import javax.imageio.*;
 import javax.imageio.stream.FileImageInputStream;
 import javax.imageio.stream.FileImageOutputStream;
-import me.steinborn.libdeflate.Libdeflate;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -99,12 +98,12 @@ public class TIFFSPICompressionTest extends Assert {
 
         Compressor compressor = CompressionFinder.getCompressor(7, CompressionType.DEFLATE);
         Class<? extends Compressor> compressorClass =
-                Libdeflate.isAvailable() ? LibDeflateCompressor.class : ZipDeflateCompressor.class;
+                new LibDeflateCompressorSpi().isEnabled() ? LibDeflateCompressor.class : ZipDeflateCompressor.class;
         assertEquals(compressor.getClass(), compressorClass);
 
         Decompressor decompressor = CompressionFinder.getDecompressor(CompressionType.DEFLATE);
         Class<? extends Decompressor> decompressorClass =
-                Libdeflate.isAvailable() ? LibDeflateDecompressor.class : ZipDeflateDecompressor.class;
+                new LibDeflateCompressorSpi().isEnabled() ? LibDeflateDecompressor.class : ZipDeflateDecompressor.class;
         assertEquals(decompressor.getClass(), decompressorClass);
     }
 

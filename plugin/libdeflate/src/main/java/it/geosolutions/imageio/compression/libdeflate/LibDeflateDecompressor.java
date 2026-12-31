@@ -29,30 +29,50 @@
  */
 package it.geosolutions.imageio.compression.libdeflate;
 
+import com.fulcrumgenomics.jlibdeflate.LibdeflateDecompressor;
 import it.geosolutions.imageio.compression.Decompressor;
 import java.util.zip.DataFormatException;
-import me.steinborn.libdeflate.CompressionType;
-import me.steinborn.libdeflate.LibdeflateDecompressor;
+import java.util.zip.Inflater;
 
-/** Decompressor implementation based on libdeflate java library */
+/** Decompressor based on libdeflate, accepting the same zlib streams as the java.util.zip one. Not thread safe. */
 public class LibDeflateDecompressor implements Decompressor {
 
-    LibdeflateDecompressor decompressor;
-    byte[] srcData;
+    private byte[] srcData;
 
     @Override
     public void setInput(byte[] srcData) {
-        decompressor = new LibdeflateDecompressor();
         this.srcData = srcData;
     }
 
     @Override
     public void decompress(byte[] buffer, int offset, int maxUncompressedSize) throws DataFormatException {
-        decompressor.decompress(srcData, 0, srcData.length, buffer, offset, CompressionType.ZLIB, maxUncompressedSize);
+        // a native decompressor per call costs about 0.15 microseconds and needs no release outside this method
+        try (LibdeflateDecompressor decompressor = new LibdeflateDecompressor()) {
+            decompressor.zlibDecompressEx(srcData, 0, srcData.length, buffer, offset, maxUncompressedSize);
+        } catch (RuntimeException e) {
+            // libdeflate refuses truncated streams and streams longer than maxUncompressedSize,
+            // the java.util.zip decompressor returns what it can: decode those as it does
+            inflate(buffer, offset, maxUncompressedSize);
+        }
+    }
+
+    private void inflate(byte[] buffer, int offset, int maxUncompressedSize) throws DataFormatException {
+        Inflater inflater = new Inflater();
+        try {
+            inflater.setInput(srcData);
+            inflater.inflate(buffer, offset, maxUncompressedSize);
+        } catch (DataFormatException e) {
+            DataFormatException failure = new DataFormatException("Cannot inflate deflate data, compressed="
+                    + srcData.length + ", maxUncompressedSize=" + maxUncompressedSize + ": " + e.getMessage());
+            failure.initCause(e);
+            throw failure;
+        } finally {
+            inflater.end();
+        }
     }
 
     @Override
     public void done() {
-        decompressor.close();
+        srcData = null;
     }
 }

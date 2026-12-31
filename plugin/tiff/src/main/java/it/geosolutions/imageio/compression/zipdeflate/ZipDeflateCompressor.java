@@ -56,7 +56,12 @@ public class ZipDeflateCompressor implements Compressor {
         deflater.setInput(srcData, srcOffset, srcLength);
         deflater.finish();
         final int written = deflater.deflate(destData, destOffset, destLength);
+        boolean finished = deflater.finished();
         deflater.reset();
+        if (!finished) {
+            throw new IllegalStateException("Compressed data does not fit the output buffer, srcLength=" + srcLength
+                    + ", destLength=" + destLength);
+        }
         return written;
     }
 

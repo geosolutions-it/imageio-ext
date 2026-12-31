@@ -1,0 +1,11 @@
+Test images from libpng 1.6.59, copied unchanged from its source tree.
+
+testpngs: the top level files and badpal of contrib/testpngs. libpng's makepng
+generated them and dedicates them to the public domain under CC0 1.0
+(https://creativecommons.org/publicdomain/zero/1.0/), as contrib/libtests/makepng.c
+and the Licensing text chunk of each file state. ch1n3p04.png and ch2n3p08.png are
+PngSuite images, the same as in ../pngsuite, under the licence in
+../pngsuite/PngSuite.LICENSE.
+
+crash: the crash test files of contrib/testpngs, under the libpng licence in
+crash/libpng.LICENSE.

@@ -35,7 +35,6 @@ import it.geosolutions.imageio.compression.Decompressor;
 import it.geosolutions.imageio.compression.DecompressorSpi;
 import java.util.Collections;
 import java.util.Set;
-import me.steinborn.libdeflate.Libdeflate;
 
 /** Decompressor SPI based on libdeflate java library */
 public class LibDeflateDecompressorSpi extends AbstractCompressionSpi implements DecompressorSpi {
@@ -54,7 +53,7 @@ public class LibDeflateDecompressorSpi extends AbstractCompressionSpi implements
 
     @Override
     public boolean isEnabled() {
-        return Libdeflate.isAvailable();
+        return Libdeflate.AVAILABLE;
     }
 
     @Override

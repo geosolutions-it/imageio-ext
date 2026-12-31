@@ -18,8 +18,8 @@
       <version>${project.version}</version>
     </dependency>
     <dependency>
-      <groupId>me.steinborn</groupId>
-      <artifactId>libdeflate-java-core</artifactId>
+      <groupId>com.fulcrumgenomics</groupId>
+      <artifactId>jlibdeflate</artifactId>
     </dependency>
   </dependencies>
 </project>

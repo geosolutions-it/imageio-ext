@@ -29,16 +29,19 @@
  */
 package it.geosolutions.imageio.compression.libdeflate;
 
+import com.fulcrumgenomics.jlibdeflate.LibdeflateCompressor;
 import it.geosolutions.imageio.compression.Compressor;
-import me.steinborn.libdeflate.CompressionType;
-import me.steinborn.libdeflate.LibdeflateCompressor;
 
-/** Compressor implementation based on libdeflate java library */
+/**
+ * Compressor based on libdeflate, producing one zlib stream per {@link #compress} call. Holds one native compressor,
+ * freed by {@link #done()}. Not thread safe.
+ */
 public class LibDeflateCompressor implements Compressor {
 
-    int deflateLevel;
-    LibdeflateCompressor compressor;
-    CompressionType compressionType = me.steinborn.libdeflate.CompressionType.ZLIB;
+    private final int deflateLevel;
+
+    private LibdeflateCompressor compressor;
+
     private byte[] srcData;
 
     public LibDeflateCompressor(int deflateLevel) {
@@ -47,17 +50,22 @@ public class LibDeflateCompressor implements Compressor {
 
     @Override
     public void setInput(byte[] srcData) {
-        this.compressor = new LibdeflateCompressor(deflateLevel);
         this.srcData = srcData;
     }
 
     @Override
     public int compress(byte[] destData, int srcOffset, int srcLength, int destOffset, int destLength) {
-        return compressor.compress(srcData, 0, srcData.length, destData, destOffset, destLength, compressionType);
+        if (compressor == null) {
+            compressor = new LibdeflateCompressor(deflateLevel);
+        }
+        return compressor.zlibCompress(srcData, srcOffset, srcLength, destData, destOffset, destLength);
     }
 
     @Override
     public void done() {
-        compressor.close();
+        if (compressor != null) {
+            compressor.close();
+            compressor = null;
+        }
     }
 }

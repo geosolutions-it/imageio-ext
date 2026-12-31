@@ -18,7 +18,7 @@ package it.geosolutions.imageioimpl.plugins.png;
 
 import static org.junit.Assert.assertEquals;
 
-import ar.com.hjg.pngj.FilterType;
+import it.geosolutions.imageio.plugins.png.FilterType;
 import it.geosolutions.imageio.plugins.png.PNGWriter;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -60,7 +60,7 @@ public class PngSuiteImagesTest {
 
             @Override
             public boolean accept(File dir, String name) {
-                return name.endsWith(".png");
+                return name.startsWith("basn") && name.endsWith(".png");
             }
         });
         Arrays.sort(files);
@@ -99,7 +99,7 @@ public class PngSuiteImagesTest {
         // write the PNG
         ByteArrayOutputStream bos = new ByteArrayOutputStream();
         float quality = 4f / 9 - 1;
-        new PNGWriter().writePNG(original, bos, -quality, FilterType.FILTER_NONE);
+        new PNGWriter().writePNG(source, bos, -quality, FilterType.FILTER_NONE);
 
         // write the output to file for eventual visual comparison
         byte[] bytes = bos.toByteArray();

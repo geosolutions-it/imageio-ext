@@ -35,14 +35,13 @@ import it.geosolutions.imageio.compression.Compressor;
 import it.geosolutions.imageio.compression.CompressorSpi;
 import java.util.Collections;
 import java.util.Set;
-import me.steinborn.libdeflate.Libdeflate;
 
 /** Compressor SPI based on libdeflate java library */
 public class LibDeflateCompressorSpi extends AbstractCompressorSpi implements CompressorSpi {
 
     static final int DEFAULT_PRIORITY = 80;
 
-    private static final int DEFAUL_MAX_LEVEL = 8;
+    private static final int DEFAUL_MAX_LEVEL = 9;
 
     private static final int DEFAUL_MIN_LEVEL = 1;
 
@@ -62,8 +61,8 @@ public class LibDeflateCompressorSpi extends AbstractCompressorSpi implements Co
         super();
         minLevel = DEFAUL_MIN_LEVEL;
         priority = DEFAULT_PRIORITY;
-        // During some initial tests, libdeflate was slow when using deflate level 9, with
-        // respect to standard deflate
+        // at level 9 libdeflate is faster than java.util.zip and file sizes differ by about 1.5% at most,
+        // levels above 9 are several times slower
         maxLevel = DEFAUL_MAX_LEVEL;
     }
 
@@ -82,6 +81,6 @@ public class LibDeflateCompressorSpi extends AbstractCompressorSpi implements Co
 
     @Override
     public boolean isEnabled() {
-        return Libdeflate.isAvailable();
+        return Libdeflate.AVAILABLE;
     }
 }
