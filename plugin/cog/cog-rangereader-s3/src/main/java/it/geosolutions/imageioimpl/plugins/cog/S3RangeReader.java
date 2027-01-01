@@ -217,12 +217,27 @@ public class S3RangeReader extends AbstractRangeReader {
     public URL getURL() throws MalformedURLException {
         String scheme = uri.getScheme().toLowerCase();
         if (scheme.startsWith("s3")) {
+            String rawPath = uri.getRawPath();
+            if (rawPath == null || rawPath.isEmpty()) {
+                rawPath = "/";
+            } else if (!rawPath.startsWith("/")) {
+                rawPath = "/" + rawPath;
+            }
+            if (configProps.getForcePathStyle()) {
+                return new URL("https://"
+                        + S3ConfigurationProperties.S3_DOT
+                        + configProps.getRegion()
+                        + S3ConfigurationProperties.AMAZON_AWS
+                        + "/"
+                        + configProps.getBucket()
+                        + rawPath);
+            }
             return new URL("https://"
                     + configProps.getBucket()
                     + S3ConfigurationProperties.S3_DOT_VH
                     + configProps.getRegion()
                     + S3ConfigurationProperties.AMAZON_AWS
-                    + "/" + configProps.getKey());
+                    + rawPath);
         }
         return super.getURL();
     }

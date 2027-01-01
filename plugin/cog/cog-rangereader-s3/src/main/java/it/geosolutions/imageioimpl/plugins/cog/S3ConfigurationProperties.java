@@ -31,7 +31,7 @@ import java.util.logging.Logger;
  */
 public class S3ConfigurationProperties {
 
-    private static final String S3_DOT = "s3.";
+    static final String S3_DOT = "s3.";
 
     /** Some Old Regions support S3 dash Region endpoints, using a dash instead of a dot */
     private static final String S3_DASH = "s3-";
